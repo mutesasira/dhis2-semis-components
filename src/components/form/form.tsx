@@ -8,6 +8,8 @@ import { deepEqual } from "../../utils/table/objectComparison";
 import { FormSpy } from "react-final-form";
 import { useRecoilValue } from "recoil";
 import { TranslationState } from "../../schemas/translationsSchema";
+import useBranding from "../../hooks/branding/useBranding";
+import { applyBranding } from "../../utils/branding/applyBranding";
 
 interface IForm extends Record<string, any> { }
 interface imageFieldSpecificProps {
@@ -27,17 +29,39 @@ export default function CustomForm(props: CombinedProps) {
     const { storyBook, formFields, style, onInputChange, onFormSubtmit, loading, initialValues, withButtons } = props
     const { onCancel, Form, submitButtonLabel, trackedEntity, destructive, setFormValues, setTrackedValues, baseUrl } = props
     const i18n = useRecoilValue(TranslationState) as any
+    const branding = useBranding()
 
     const handleInputChange = (event: any) => {
         if (onInputChange) onInputChange({ value: event.target.value, name: event.target.name, field: event })
         setFormSubmitted(false)
     }
 
+    useEffect(() => {
+        if (!formRef.current || !Array.isArray(formFields)) return;
+
+        const fields = formFields.flatMap((section: any) => section?.fields || []);
+        const currentValues = formRef.current.getState().values || {};
+
+        for (const field of fields) {
+            if (!field || !Object.prototype.hasOwnProperty.call(field, "value")) continue;
+
+            const fieldName = field?.name || field?.id;
+            if (!fieldName) continue;
+
+            const nextValue = field.value;
+            const currentValue = currentValues[fieldName];
+
+            if (!deepEqual(currentValue, nextValue)) {
+                formRef.current.change(fieldName, nextValue);
+            }
+        }
+    }, [formFields]);
+
     const formActions = ({ form }: { form: any }) => [
         {
             id: "cancel",
             type: "reset",
-            label: i18n.t("Cancel"),
+            label: applyBranding(i18n.t("Cancel"), branding),
             disabled: loading,
             onClick: () => {
                 form.reset()
@@ -47,7 +71,7 @@ export default function CustomForm(props: CombinedProps) {
         },
         {
             id: "continue",
-            label: submitButtonLabel ? submitButtonLabel : i18n.t("Submit"),
+            label: applyBranding(submitButtonLabel ? submitButtonLabel : i18n.t("Submit"), branding),
             success: "success",
             type: "submit",
             disabled: !changed || loading,

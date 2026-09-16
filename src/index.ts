@@ -39,6 +39,8 @@ import { SchoolCalendarData } from './schemas/schoolCalendar'
 import { useSchoolCalendarKey } from "./hooks/dataStore/useSchoolCalendarKey"
 import { useDataStoreStatus } from "./hooks/dataStore/useDataStoreStatus"
 import TestForm from "./components/form/testeForm"
+import useBranding from "./hooks/branding/useBranding"
+import { applyBranding } from "./utils/branding/applyBranding"
 
 export {
     TestForm,
@@ -84,5 +86,7 @@ export {
     SwitchButtonView,
     DropDownCalendar,
     OrgUnitTreeField,
-    TabComponent
+    TabComponent,
+    useBranding,
+    applyBranding
 }

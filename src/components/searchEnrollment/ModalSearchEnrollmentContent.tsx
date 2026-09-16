@@ -19,6 +19,8 @@ import { Collapse, IconButton } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
 import { useRecoilValue } from "recoil";
 import { TranslationState } from "../../schemas/translationsSchema";
+import useBranding from "../../hooks/branding/useBranding";
+import { applyBranding } from "../../utils/branding/applyBranding";
 
 function ModalSearchEnrollmentContent(props: ModalSearchTemplateProps) {
   const { sectionName, setOpenNewEnrollmentModal, programConfig, open, setOpen, Form, setFormInitialValues } = props;
@@ -31,6 +33,7 @@ function ModalSearchEnrollmentContent(props: ModalSearchTemplateProps) {
   const { urlParameters } = useUrlParams();
   const { school: orgUnit, schoolName: orgUnitName, academicYear } = urlParameters
   const i18n = useRecoilValue(TranslationState) as any
+  const branding = useBranding()
 
 
   const rowsActions: any = [
@@ -127,7 +130,7 @@ function ModalSearchEnrollmentContent(props: ModalSearchTemplateProps) {
 
   return (
     <ModalComponent
-      title={i18n.t("Fill in at least 1 attribute to search.")}
+      title={applyBranding(i18n.t("Fill in at least 1 attribute to search."), branding)}
       actions={modalActions}
       handleClose={() => setOpen(false)}
       open={open}
@@ -140,7 +143,7 @@ function ModalSearchEnrollmentContent(props: ModalSearchTemplateProps) {
             <div className="mb-3">
               <WithBorder type="all">
                 <div className={styles.accordionHeaderContainer} onClick={() => setCollapseAttributes(index === collapseAttributes ? -1 : index)}>
-                  <label className={styles.accordionHeader}>{i18n.t("Search by")} {group?.name}</label>
+                  <label className={styles.accordionHeader}>{applyBranding(`${i18n.t("Search by")} ${group?.name}`, branding)}</label>
                   <IconButton size="small" onClick={() => setCollapseAttributes(index)}> {collapseAttributes === index ? <ExpandLess /> : <ExpandMore />}  </IconButton>
                 </div>
 
@@ -153,7 +156,7 @@ function ModalSearchEnrollmentContent(props: ModalSearchTemplateProps) {
                         onFormSubtmit={(e: any) => onHandleSubmit()}
                         onInputChange={(e: any) => onHandleChange(e)}
                         onCancel={onReset}
-                        submitButtonLabel={`${i18n.t("Search")} ${sectionName.toLocaleLowerCase()}`}
+                        submitButtonLabel={applyBranding(`${i18n.t("Search")} ${sectionName.toLocaleLowerCase()}`, branding)}
                         Form={Form}
                         withButtons={true}
                         loading={loading}
@@ -174,7 +177,7 @@ function ModalSearchEnrollmentContent(props: ModalSearchTemplateProps) {
                     columns={searchableAttributes}
                     programConfig={programConfig}
                     tableData={enrollmentValues}
-                    title={`${i18n.t("Results found for")} ${sectionName} ${i18n.t("search")}`}
+                    title={applyBranding(`${i18n.t("Results found for")} ${sectionName} ${i18n.t("search")}`, branding)}
                     rowAction={rowsActions}
                     onRowClick={onSelectTei}
                     displayType="icon"
@@ -185,8 +188,8 @@ function ModalSearchEnrollmentContent(props: ModalSearchTemplateProps) {
                     showRowIndex={false}
                   />
                 </div> :
-                <NoticeBox className={styles.noticeBox} title={`${i18n.t("No")} ${sectionName} ${i18n.t("found")}`}>
-                  {i18n.t("Continue serching or click")} <strong>'{i18n.t("Register new")}'</strong> {i18n.t("if you want to register as a new")} <strong>{sectionName}</strong>.
+                <NoticeBox className={styles.noticeBox} title={applyBranding(`${i18n.t("No")} ${sectionName} ${i18n.t("found")}`, branding)}>
+                  {applyBranding(`${i18n.t("Continue serching or click")} `, branding)}<strong>'{applyBranding(i18n.t("Register new"), branding)}'</strong> {applyBranding(` ${i18n.t("if you want to register as a new")} `, branding)}<strong>{applyBranding(sectionName, branding)}</strong>.
                 </NoticeBox>}
             </>
           </Collapse>

@@ -5,6 +5,8 @@ import { dfHeaders } from "../../../../utils/constants/dfHeaders";
 import { getFilterLables } from "../../../../utils/format/getFilterLables";
 import { useRecoilValue } from "recoil";
 import { TranslationState } from "../../../../schemas/translationsSchema";
+import useBranding from "../../../../hooks/branding/useBranding";
+import { applyBranding } from "../../../../utils/branding/applyBranding";
 
 export function generateHeaders(props: GenerateHeaders) {
     const {
@@ -19,10 +21,11 @@ export function generateHeaders(props: GenerateHeaders) {
     } = props
     const { getValidDaysToExport } = generateAttendanceDays({ unavailableDays: isSchoolDay as unknown as (args: Date) => boolean })
     const i18n = useRecoilValue(TranslationState) as any
+    const branding = useBranding()
 
     function getHeaders(startDate: string, endDate: string) {
         let formatedHeaders: any[] = [], attributesToGenerate: Array<{ attributeID: string, pattern: string }> = []
-        const Profile = (sectionType ?? '').substring(0, 1).toUpperCase() + (sectionType ?? '').substring(1, (sectionType ?? '').length) + ' profile'
+        const Profile = applyBranding((sectionType ?? '').substring(0, 1).toUpperCase() + (sectionType ?? '').substring(1, (sectionType ?? '').length) + ' profile', branding)
         let defaultLockedHeaders: any = [...(module != Modules.Enrollment ? [Profile] : []), "Ids"], filters: any = {}, att = [];
         const socioEconomicsStage = selectedSectionDataStore?.["socio-economics"]?.programStage
         const stageHeaders = [

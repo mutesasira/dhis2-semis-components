@@ -68,6 +68,11 @@ const performanceSchema = z.object({
     }))
 });
 
+const brandingSchema = z.object({
+    appName: z.string().optional(),
+    studentLabel: z.string().optional()
+}).optional();
+
 export const staffDataStoreSchema = z.object({
     attendance: attendanceSchema,
     defaults: defaultsSchema,
@@ -80,5 +85,6 @@ export const staffDataStoreSchema = z.object({
     registration: registrationSchema,
     "socio-economics": socioEconomicsSchema,
     trackedEntityType: z.string(),
-    transfer: transferSchema
+    transfer: transferSchema,
+    branding: brandingSchema
 });

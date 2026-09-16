@@ -15,6 +15,17 @@ export function useImportData({ setProgress, onError, setStats, stats, setOpenPr
     const { urlParameters } = useUrlParams()
     const { school: orgUnit } = urlParameters
 
+    const resolveProfileKey = (data: any[], sectionType?: string) => {
+        const firstRow = data?.[0] ?? {}
+        const keys = Object.keys(firstRow)
+        const capitalizedSection = sectionType ? sectionType.charAt(0).toUpperCase() + sectionType.slice(1) : ""
+        const defaultKey = capitalizedSection ? `${capitalizedSection} profile` : ""
+        if (defaultKey && keys.includes(defaultKey)) return defaultKey
+
+        const profileKey = keys.find((key) => key.toLowerCase().endsWith("profile"))
+        return profileKey || defaultKey || "Student profile"
+    }
+
     async function importData(props: CombinedTypes) {
         setProgress((prev: any) => ({ ...prev, progress: 1, buffer: 10 }))
         const { onError, excelData, importMode, updating = false, programConfig, selectedSectionDataStore, sectionType } = props
@@ -26,7 +37,7 @@ export function useImportData({ setProgress, onError, setStats, stats, setOpenPr
 
         try {
             const studentsData = excelData.mapping
-            const profile = sectionType?.substring(0, 1)?.toUpperCase() + sectionType?.substring(1, sectionType?.length) + ' profile'
+            const profile = resolveProfileKey(studentsData, sectionType)
             const programStages = [
                 ...(
                     excelData?.module != Modules?.Enrollment ?
